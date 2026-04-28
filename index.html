@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiki Taka Toe - Calcio Quiz</title>
+    <style>
+        :root {
+            --primary: #001f3f; /* Blu notte */
+            --gold: #c5a059;
+            --white: #ffffff;
+            --grass: #2e7d32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 { color: var(--gold); text-transform: uppercase; letter-spacing: 2px; }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            grid-template-rows: repeat(3, 120px);
+            gap: 10px;
+            background-color: var(--gold);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .cell {
+            background-color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            padding: 5px;
+            transition: 0.3s;
+            border: 1px solid #1a3a5a;
+        }
+
+        .cell:hover { background-color: #003366; }
+        .cell.taken-p1 { background-color: #d32f2f; color: white; } /* Squadra A - Rosso */
+        .cell.taken-p2 { background-color: #1976d2; color: white; } /* Squadra B - Blu */
+
+        .status { margin-top: 20px; font-size: 1.2rem; }
+        
+        .legend {
+            margin-top: 30px;
+            max-width: 400px;
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--gold);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tiki Taka Toe</h1>
+    <div class="status" id="status">Turno del Giocatore 1 (Rossi)</div>
+    
+    <div class="game-container" id="board">
+        </div>
+
+    <button onclick="resetGame()">Reset Partita</button>
+
+    <div class="legend">
+        <h3>Sfide Storiche:</h3>
+        <p id="hint">Clicca su una casella per scoprire l'incrocio richiesto!</p>
+    </div>
+
+    <script>
+        const boardElement = document.getElementById('board');
+        const statusElement = document.getElementById('status');
+        const hintElement = document.getElementById('hint');
+        
+        let currentPlayer = 1;
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        
+        // Definiamo le condizioni (giocatori/squadre/allenatori realmente esistiti)
+        const challenges = [
+            "Inter + Triplete 2010",
+            "Milan + Pallone d'oro (Kakà)",
+            "Juve + 10 Storico (Del Piero)",
+            "Barcellona + Tiki Taka (Guardiola)",
+            "Real Madrid + 3 Champions (Zidane)",
+            "Napoli + D10S (Maradona)",
+            "Roma + Capitano (Totti)",
+            "Man City + Premier (Haaland)",
+            "PSG + Talento (Mbappé)"
+        ];
+
+        function createBoard() {
+            boardElement.innerHTML = '';
+            challenges.forEach((challenge, index) => {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.innerText = challenge;
+                cell.addEventListener('click', () => handleMove(cell, index));
+                boardElement.appendChild(cell);
+            });
+        }
+
+        function handleMove(cell, index) {
+            if (gameState[index] !== "") return;
+
+            gameState[index] = currentPlayer;
+            cell.classList.add(currentPlayer === 1 ? 'taken-p1' : 'taken-p2');
+            cell.innerText = currentPlayer === 1 ? "⚽" : "🏆";
+
+            if (checkWin()) {
+                statusElement.innerText = `Il Giocatore ${currentPlayer} ha vinto il Campionato!`;
+                disableBoard();
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                statusElement.innerText = "Pareggio! Come un derby a reti bianche.";
+                return;
+            }
+
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            statusElement.innerText = `Turno del Giocatore ${currentPlayer}`;
+        }
+
+        function checkWin() {
+            const winConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Orizzontali
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Verticali
+                [0, 4, 8], [2, 4, 6]             // Diagonali
+            ];
+
+            return winConditions.some(condition => {
+                return condition.every(index => gameState[index] === currentPlayer);
+            });
+        }
+
+        function disableBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => cell.style.pointerEvents = 'none');
+        }
+
+        function resetGame() {
+            currentPlayer = 1;
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            statusElement.innerText = "Turno del Giocatore 1 (Rossi)";
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
